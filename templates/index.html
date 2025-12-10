@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cattle Nutrition Advisor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #2d5016;
+            --secondary-green: #4a7c2c;
+            --light-green: #7fb539;
+            --accent-amber: #d4a017;
+            --bg-cream: #faf8f3;
+            --bg-white: #ffffff;
+            --text-dark: #2c3e20;
+            --text-medium: #5a6c4e;
+            --text-light: #8a9980;
+            --border-light: #e0e6dc;
+            --shadow: rgba(45, 80, 22, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-cream);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .card {
+            background: var(--bg-white);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px var(--shadow);
+            border: 1px solid var(--border-light);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light-green);
+        }
+
+        .card-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary-green);
+            margin: 0;
+        }
+
+        .card-icon {
+            font-size: 1.8rem;
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--secondary-green);
+            margin: 1.5rem 0 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-input {
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--bg-white);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--light-green);
+            box-shadow: 0 0 0 3px rgba(127, 181, 57, 0.1);
+        }
+
+        /* Select2 Custom Styling */
+        .select2-container--default .select2-selection--multiple {
+            border: 1.5px solid var(--border-light);
+            border-radius: 8px;
+            padding: 0.5rem;
+            min-height: 45px;
+        }
+
+        .select2-container--default.select2-container--focus .select2-selection--multiple {
+            border-color: var(--light-green);
+            box-shadow: 0 0 0 3px rgba(127, 181, 57, 0.1);
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background: var(--light-green);
+            border: none;
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: white;
+            margin-right: 0.4rem;
+            font-size: 1.1rem;
+        }
+
+        .select2-container--default .select2-search--inline .select2-search__field {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .select2-dropdown {
+            border: 1.5px solid var(--border-light);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .select2-results__option--highlighted {
+            background: var(--light-green) !important;
+        }
+
+        .fodder-inputs-section {
+            display: none;
+            margin-top: 1.5rem;
+        }
+
+        .fodder-inputs-section.active {
+            display: block;
+        }
+
+        .fodder-item {
+            background: var(--bg-cream);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-green), var(--light-green));
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            display: block;
+            margin: 2rem auto;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(74, 124, 44, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 124, 44, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid var(--border-light);
+            border-top: 4px solid var(--light-green);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: var(--primary-green);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: var(--bg-cream);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-adequate {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-lacking {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-excessive {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .recommendation-card {
+            background: var(--bg-cream);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--light-green);
+        }
+
+        .recommendation-card h4 {
+            color: var(--primary-green);
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .recommendation-card pre {
+            white-space: pre-wrap;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-info {
+            background: #e7f3ff;
+            color: #004085;
+            border-left: 4px solid #0066cc;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>🌾 Cattle Nutrition Advisor</h1>
+            <p>Precision Feed Management System</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Animal Groups Section -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🐄</span>
+                <h2>Step 1: Animal Inventory</h2>
+            </div>
+
+            <div class="section-subtitle">🐮 Young Stock</div>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label class="form-label">Calves (0–3 months)</label>
+                    <input type="number" id="calves_0_3" class="form-input" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Growing Calves (3–12 months)</label>
+                    <input type="number" id="calves_3_12" class="form-input" min="0" value="0">
+                </div>
+            </div>
+
+            <div class="section-subtitle">🐄 Heifers</div>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label class="form-label">Heifers (12–24 months)</label>
+                    <input type="number" id="heifers_12_24" class="form-input" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pregnant Heifers (24–30 months)</label>
+                    <input type="number" id="pregnant_heifers" class="form-input" min="0" value="0">
+                </div>
+            </div>
+
+            <div class="section-subtitle">🥛 Adult Cows</div>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label class="form-label">Dry Cows</label>
+                    <input type="number" id="dry_cows" class="form-input" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lactating Cows – Early (0–100 days)</label>
+                    <input type="number" id="lactating_early" class="form-input" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lactating Cows – Mid (100–200 days)</label>
+                    <input type="number" id="lactating_mid" class="form-input" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lactating Cows – Late (200+ days)</label>
+                    <input type="number" id="lactating_late" class="form-input" min="0" value="0">
+                </div>
+            </div>
+
+            <div class="section-subtitle">🐂 Bulls</div>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label class="form-label">Adult Bulls</label>
+                    <input type="number" id="adult_bulls" class="form-input" min="0" value="0">
+                </div>
+            </div>
+        </div>
+
+        <!-- Fodder Selection Section -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🌾</span>
+                <h2>Step 2: Feed Selection & Quantities</h2>
+            </div>
+
+            <div class="alert alert-info">
+                <span>ℹ️</span>
+                <span>Select multiple fodder items from the dropdown. You can search by typing the fodder name.</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Select Fodders/Feeds</label>
+                <select id="fodder-select" multiple="multiple" style="width: 100%;">
+                    {% for fodder in fodders %}
+                    <option value="{{ fodder.Ingredient }}">{{ fodder.Ingredient }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="fodder-inputs-section" id="fodder-inputs">
+                <div class="section-subtitle">📊 Daily Feeding Quantities (kg/day)</div>
+                <div class="input-grid" id="fodder-input-grid">
+                    <!-- Dynamic inputs will be added here -->
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-value" id="total-me">0.00</span>
+                    <span class="stat-label">Total ME (Mcal/day)</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="total-cp">0</span>
+                    <span class="stat-label">Total CP (g/day)</span>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="calculateNutrition()">
+            🔬 Analyze Nutritional Balance
+        </button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="color: var(--text-medium); font-weight: 500;">Analyzing nutrition data...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="results">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    <h2>Nutritional Evaluation by Animal Group</h2>
+                </div>
+                <div id="evaluation-table"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">💡</span>
+                    <h2>Feed Management Recommendations</h2>
+                </div>
+                <div id="recommendations"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+    <script>
+        const fodderData = {{ fodders | tojson }};
+        let selectedFodders = [];
+
+        $(document).ready(function() {
+            $('#fodder-select').select2({
+                placeholder: 'Search and select fodders...',
+                allowClear: true,
+                width: '100%',
+                closeOnSelect: false
+            });
+
+            $('#fodder-select').on('change', function() {
+                selectedFodders = $(this).val() || [];
+                updateFodderInputs();
+            });
+        });
+
+        function updateFodderInputs() {
+            const container = document.getElementById('fodder-inputs');
+            const grid = document.getElementById('fodder-input-grid');
+            
+            if (selectedFodders.length > 0) {
+                container.classList.add('active');
+                grid.innerHTML = '';
+                
+                selectedFodders.forEach(fodder => {
+                    const fodderInfo = fodderData.find(f => f.Ingredient === fodder);
+                    const div = document.createElement('div');
+                    div.className = 'form-group fodder-item';
+                    div.innerHTML = `
+                        <label class="form-label">${fodder}</label>
+                        <input type="number" 
+                               id="feed_${fodder.replace(/[^a-zA-Z0-9]/g, '_')}" 
+                               class="form-input fodder-amount" 
+                               data-fodder="${fodder}"
+                               data-cp="${fodderInfo.CP}"
+                               data-me="${fodderInfo.ME}"
+                               min="0" 
+                               step="0.1" 
+                               value="0" 
+                               onchange="updateTotals()"
+                               placeholder="Enter quantity in kg">
+                    `;
+                    grid.appendChild(div);
+                });
+            } else {
+                container.classList.remove('active');
+            }
+            
+            updateTotals();
+        }
+
+        function updateTotals() {
+            const amounts = document.querySelectorAll('.fodder-amount');
+            let totalME = 0;
+            let totalCP = 0;
+            
+            amounts.forEach(input => {
+                const amount = parseFloat(input.value) || 0;
+                const cp = parseFloat(input.dataset.cp) || 0;
+                const me = parseFloat(input.dataset.me) || 0;
+                
+                totalME += me * amount;
+                totalCP += cp * 10 * amount;
+            });
+            
+            document.getElementById('total-me').textContent = totalME.toFixed(2);
+            document.getElementById('total-cp').textContent = Math.round(totalCP);
+        }
+
+        async function calculateNutrition() {
+            const counts = {
+                "Calves (0–3 mo)": parseInt(document.getElementById('calves_0_3').value) || 0,
+                "Growing Calves (3–12 mo)": parseInt(document.getElementById('calves_3_12').value) || 0,
+                "Heifers (12–24 mo)": parseInt(document.getElementById('heifers_12_24').value) || 0,
+                "Pregnant Heifers (24–30 mo)": parseInt(document.getElementById('pregnant_heifers').value) || 0,
+                "Dry Cows": parseInt(document.getElementById('dry_cows').value) || 0,
+                "Lactating Cows – Early": parseInt(document.getElementById('lactating_early').value) || 0,
+                "Lactating Cows – Mid": parseInt(document.getElementById('lactating_mid').value) || 0,
+                "Lactating Cows – Late": parseInt(document.getElementById('lactating_late').value) || 0,
+                "Adult Bulls": parseInt(document.getElementById('adult_bulls').value) || 0
+            };
+
+            const feeds = {};
+            document.querySelectorAll('.fodder-amount').forEach(input => {
+                const fodder = input.dataset.fodder;
+                const amount = parseFloat(input.value) || 0;
+                if (amount > 0) {
+                    feeds[fodder] = amount;
+                }
+            });
+
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('results').classList.remove('active');
+
+            try {
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ counts, feeds })
+                });
+
+                const data = await response.json();
+
+                document.getElementById('total-me').textContent = data.total_me.toFixed(2);
+                document.getElementById('total-cp').textContent = Math.round(data.total_cp);
+
+                displayEvaluation(data.evaluation);
+                displayRecommendations(data.recommendations);
+
+                document.getElementById('results').classList.add('active');
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            } catch (error) {
+                alert('Error calculating nutrition: ' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+
+        function displayEvaluation(evaluation) {
+            const container = document.getElementById('evaluation-table');
+            
+            if (evaluation.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-medium);">No animals to evaluate. Please enter animal counts above.</p>';
+                return;
+            }
+
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Animal Group</th>
+                            <th>ME Required<br><small>(Mcal)</small></th>
+                            <th>ME Supplied<br><small>(Mcal)</small></th>
+                            <th>ME Status</th>
+                            <th>CP Required<br><small>(g)</small></th>
+                            <th>CP Supplied<br><small>(g)</small></th>
+                            <th>CP Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            evaluation.forEach(row => {
+                html += `
+                    <tr>
+                        <td><strong>${row.group}</strong></td>
+                        <td>${row.me_required}</td>
+                        <td>${row.me_supplied}</td>
+                        <td>${getStatusBadge(row.me_status)}</td>
+                        <td>${row.cp_required}</td>
+                        <td>${row.cp_supplied}</td>
+                        <td>${getStatusBadge(row.cp_status)}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function displayRecommendations(recommendations) {
+            const container = document.getElementById('recommendations');
+            
+            if (recommendations.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-medium);">No recommendations available.</p>';
+                return;
+            }
+
+            let html = '';
+            recommendations.forEach(rec => {
+                html += `
+                    <div class="recommendation-card">
+                        <h4>${rec.group}</h4>
+                        <pre>${rec.recommendation}</pre>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function getStatusBadge(status) {
+            const icons = {
+                'Adequate': '✓',
+                'Lacking': '⚠',
+                'Excessive': '⚡'
+            };
+            const classes = {
+                'Adequate': 'status-adequate',
+                'Lacking': 'status-lacking',
+                'Excessive': 'status-excessive'
+            };
+            return `<span class="status-badge ${classes[status]}">${icons[status]} ${status}</span>`;
+        }
+    </script>
+</body>
+</html>
